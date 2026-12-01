@@ -102,6 +102,7 @@ import au.com.shiftyjelly.pocketcasts.deeplink.ShowBookmarkDeepLink
 import au.com.shiftyjelly.pocketcasts.deeplink.ShowDiscoverDeepLink
 import au.com.shiftyjelly.pocketcasts.deeplink.ShowEpisodeDeepLink
 import au.com.shiftyjelly.pocketcasts.deeplink.ShowFiltersDeepLink
+import au.com.shiftyjelly.pocketcasts.deeplink.ShowPlaybackDeepLink
 import au.com.shiftyjelly.pocketcasts.deeplink.ShowPlaylistDeepLink
 import au.com.shiftyjelly.pocketcasts.deeplink.ShowPodcastDeepLink
 import au.com.shiftyjelly.pocketcasts.deeplink.ShowPodcastFromUrlDeepLink
@@ -1150,8 +1151,17 @@ class MainActivity :
                         AppTheme(theme.activeTheme) {
                             Playback2026LaunchBottomSheet(
                                 parent = viewGroup,
-                                onClick = { Playback2026.start(this@MainActivity) },
-                                onExpand = { settings.playback2026SheetShown.set(true, updateModifiedAt = false) },
+                                onClick = {
+                                    eventHorizon.track(EndOfYearModalTappedEvent(currentYear = Playback2026.YEAR.value.toLong()))
+                                    showPlayback2026OrAccount(Playback2026.Source.Modal.name)
+                                },
+                                onExpand = {
+                                    eventHorizon.track(EndOfYearModalShownEvent(currentYear = Playback2026.YEAR.value.toLong()))
+                                    settings.playback2026SheetShown.set(true, updateModifiedAt = false)
+                                },
+                                onCollapse = {
+                                    eventHorizon.track(EndOfYearModalDismissedEvent(currentYear = Playback2026.YEAR.value.toLong()))
+                                },
                             )
                         }
                     }
@@ -1172,6 +1182,15 @@ class MainActivity :
             showStories(StoriesSource.fromString(source))
         } else {
             viewModel.waitingForSignInToShowStories = true
+            openOnboardingFlow(OnboardingFlow.LoggedOut)
+        }
+    }
+
+    override fun showPlayback2026OrAccount(source: String) {
+        if (viewModel.isSignedIn) {
+            Playback2026.start(this, Playback2026.Source.valueOf(source))
+        } else {
+            viewModel.waitingForSignInToShowPlayback2026 = true
             openOnboardingFlow(OnboardingFlow.LoggedOut)
         }
     }
@@ -1266,6 +1285,9 @@ class MainActivity :
                 if (viewModel.waitingForSignInToShowStories) {
                     showStories(StoriesSource.USER_LOGIN)
                     viewModel.waitingForSignInToShowStories = false
+                } else if (viewModel.waitingForSignInToShowPlayback2026) {
+                    Playback2026.start(this@MainActivity, Playback2026.Source.UserLogin)
+                    viewModel.waitingForSignInToShowPlayback2026 = false
                 } else if (settings.getEndOfYearShowModal()) {
                     if (isWhatsNewShowing()) return@observe
                     showEndOfYearModal()
@@ -1974,6 +1996,14 @@ class MainActivity :
                 is ThemesDeepLink -> {
                     closePlayer()
                     addFragment(AppearanceSettingsFragment.newInstance())
+                }
+
+                is ShowPlaybackDeepLink -> {
+                    closePlayer()
+                    openTab(VR.id.navigation_profile)
+                    if (FeatureFlag.isEnabled(Feature.PLAYBACK_2026)) {
+                        showPlayback2026OrAccount(Playback2026.Source.Profile.name)
+                    }
                 }
 
                 is DeveloperOptionsDeeplink -> {
