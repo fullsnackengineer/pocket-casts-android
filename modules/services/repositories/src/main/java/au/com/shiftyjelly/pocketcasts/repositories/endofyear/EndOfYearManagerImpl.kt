@@ -29,7 +29,7 @@ class EndOfYearManagerImpl @Inject constructor(
 
     private fun isFeatureEnabled(year: Year) = when (year.value) {
         2025 -> FeatureFlag.isEnabled(Feature.END_OF_YEAR_2025)
-        2026 -> FeatureFlag.isEnabled(Feature.PLAYBACK_2026)
+        2026 -> true
         else -> false
     }
 
