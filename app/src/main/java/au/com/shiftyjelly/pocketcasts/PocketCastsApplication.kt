@@ -21,7 +21,6 @@ import au.com.shiftyjelly.pocketcasts.repositories.appreview.AppReviewExceptionH
 import au.com.shiftyjelly.pocketcasts.repositories.appreview.AppReviewManager
 import au.com.shiftyjelly.pocketcasts.repositories.di.ProcessLifecycle
 import au.com.shiftyjelly.pocketcasts.repositories.download.DownloadStatusObserver
-import au.com.shiftyjelly.pocketcasts.repositories.endofyear.EndOfYearManager
 import au.com.shiftyjelly.pocketcasts.repositories.endofyear.EndOfYearSync
 import au.com.shiftyjelly.pocketcasts.repositories.file.FileStorage
 import au.com.shiftyjelly.pocketcasts.repositories.file.StorageOptions
@@ -361,8 +360,7 @@ class PocketCastsApplication :
         keepPlayerWidgetsUpdated()
 
         if (FeatureFlag.isEnabled(Feature.SYNC_EOY_DATA_ON_STARTUP)) {
-            val year = if (FeatureFlag.isEnabled(Feature.PLAYBACK_2026)) Playback2026.YEAR else EndOfYearManager.YEAR_TO_SYNC
-            applicationScope.launch { endOfYearSync.sync(year) }
+            applicationScope.launch { endOfYearSync.sync(Playback2026.YEAR) }
         }
 
         PlaybackStatsSyncWorker.scheduleOneTimeWork(this)

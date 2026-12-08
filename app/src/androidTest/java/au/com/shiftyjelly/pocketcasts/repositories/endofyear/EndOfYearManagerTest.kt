@@ -142,6 +142,38 @@ class EndOfYearManagerTest {
     }
 
     @Test
+    fun playback2026EligibilityDependsOnlyOnListeningTime() = runTest {
+        episodeDao.insertAllBlocking(
+            listOf(
+                PodcastEpisode(
+                    uuid = "id-1",
+                    publishedDate = Date(),
+                    lastPlaybackInteraction = Year.of(2026).toEpochMillis(zone),
+                    playedUpTo = 10.minutes.inWholeSeconds.toDouble(),
+                ),
+            ),
+        )
+
+        assertEquals(true, manager.isEligibleForEndOfYear(Year.of(2026)))
+    }
+
+    @Test
+    fun playback2026IsNotEligibleWithoutEnoughListeningTime() = runTest {
+        episodeDao.insertAllBlocking(
+            listOf(
+                PodcastEpisode(
+                    uuid = "id-1",
+                    publishedDate = Date(),
+                    lastPlaybackInteraction = Year.of(2026).toEpochMillis(zone),
+                    playedUpTo = 1.minutes.inWholeSeconds.toDouble(),
+                ),
+            ),
+        )
+
+        assertEquals(false, manager.isEligibleForEndOfYear(Year.of(2026)))
+    }
+
+    @Test
     fun getCompletedEpisodeCount() = runTest {
         episodeDao.insertAllBlocking(
             listOf(
