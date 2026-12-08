@@ -2001,7 +2001,7 @@ class MainActivity :
                 is ShowPlaybackDeepLink -> {
                     closePlayer()
                     openTab(VR.id.navigation_profile)
-                    showPlayback2026OrAccount(Playback2026.Source.Profile.name)
+                    showPlayback2026OrAccount(Playback2026.Source.DeepLink.name)
                 }
 
                 is DeveloperOptionsDeeplink -> {

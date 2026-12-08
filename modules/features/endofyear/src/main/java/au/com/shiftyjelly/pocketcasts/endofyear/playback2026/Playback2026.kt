@@ -12,6 +12,8 @@ object Playback2026 {
         Modal(EndOfYearStoryOpenSourceType.Modal),
         Profile(EndOfYearStoryOpenSourceType.Profile),
         UserLogin(EndOfYearStoryOpenSourceType.UserLogin),
+        DeepLink(EndOfYearStoryOpenSourceType.DeepLink),
+        WhatsNew(EndOfYearStoryOpenSourceType.WhatsNew),
     }
 
     fun start(context: Context, source: Source) {
